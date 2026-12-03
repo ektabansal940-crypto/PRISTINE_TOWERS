@@ -7,6 +7,22 @@
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
+  const SALES_CONTACT = {
+    display: '+91 97303 69917',
+    telHref: 'tel:+919730369917',
+    waNumber: '919730369917',
+    waDefaultMessage: 'Hello, I am interested in Pristine Towers. Please share the project details and available configurations.'
+  };
+
+  /* Keep all call and WhatsApp links synced to centralized sales contact */
+  const defaultWaHref = `https://wa.me/${SALES_CONTACT.waNumber}?text=${encodeURIComponent(SALES_CONTACT.waDefaultMessage)}`;
+  document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
+    link.setAttribute('href', SALES_CONTACT.telHref);
+  });
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach((link) => {
+    link.setAttribute('href', defaultWaHref);
+  });
+
   const header = document.getElementById('site-header');
   const navToggle = document.getElementById('nav-toggle');
   const mainNav = document.getElementById('main-nav');
@@ -184,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lightbox.hidden = true;
     if (lightboxImg) lightboxImg.src = '';
     activeGalleryIndex = -1;
-    document.body.style.overflow = '';
+    syncBodyScrollLock();
   };
 
   document.querySelectorAll('.lightbox-trigger').forEach((trigger) => {
@@ -233,6 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const setDrawerOpen = (open) => {
     if (!sideDrawer) return;
+    if (open) closeAutoModal(true);
     sideDrawer.classList.toggle('is-open', open);
     if (drawerTab) drawerTab.setAttribute('aria-expanded', String(open));
   };
@@ -272,9 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.legal-modal').forEach((modal) => {
       modal.hidden = true;
     });
-    if (!lightbox || lightbox.hidden) {
-      document.body.style.overflow = '';
-    }
+    syncBodyScrollLock();
   };
 
   document.querySelectorAll('.js-open-modal').forEach((btn) => {
@@ -282,8 +297,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const modalId = btn.getAttribute('data-modal');
       const modal = modalId ? document.getElementById(modalId) : null;
       if (modal) {
+        closeAutoModal(true);
+        closeUnlockModal();
         modal.hidden = false;
-        document.body.style.overflow = 'hidden';
+        syncBodyScrollLock();
       }
     });
   });
@@ -293,14 +310,96 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     6b. Floor Plan Blur Gate & Enquiry Unlock Modal
+     6b. Shared Scroll Lock + Floor Plan Unlock Modal + Delayed Enquiry Popup
      ------------------------------------------------------------------------ */
   const UNLOCK_STORAGE_KEY = 'pristine_unlocked_plans';
+  const AUTO_POPUP_STORAGE_KEY = 'pristine_auto_enquiry_state';
+  const AUTO_POPUP_DELAY_MS = 5000;
+
+  const autoModal = document.getElementById('auto-enquiry-modal');
+  const autoForm = document.getElementById('auto-enquiry-form');
+  const autoNameInput = document.getElementById('auto-name');
+
   const unlockModal = document.getElementById('floorplan-unlock-modal');
   const unlockForm = document.getElementById('floorplan-unlock-form');
   const unlockConfigSelect = document.getElementById('fp-unlock-config');
   const unlockNameInput = document.getElementById('fp-unlock-name');
   let pendingUnlockTrigger = null;
+  let autoPopupTimerId = null;
+
+  const isAnyModalOpen = () => Boolean(
+    (autoModal && !autoModal.hidden) ||
+    (unlockModal && !unlockModal.hidden) ||
+    (lightbox && !lightbox.hidden) ||
+    Array.from(document.querySelectorAll('.legal-modal')).some((m) => !m.hidden)
+  );
+
+  const syncBodyScrollLock = () => {
+    document.body.style.overflow = isAnyModalOpen() ? 'hidden' : '';
+  };
+
+  const closeAutoModal = (markSeen = true) => {
+    if (!autoModal || autoModal.hidden) return;
+    autoModal.classList.remove('is-open');
+    autoModal.hidden = true;
+    if (markSeen) {
+      try {
+        if (!sessionStorage.getItem(AUTO_POPUP_STORAGE_KEY)) {
+          sessionStorage.setItem(AUTO_POPUP_STORAGE_KEY, 'dismissed');
+        }
+      } catch {
+        /* Ignore storage restrictions */
+      }
+    }
+    syncBodyScrollLock();
+  };
+
+  const openAutoModal = () => {
+    if (!autoModal || !autoModal.hidden || isAnyModalOpen()) return;
+    if (sideDrawer && sideDrawer.classList.contains('is-open')) return;
+
+    try {
+      sessionStorage.setItem(AUTO_POPUP_STORAGE_KEY, 'shown');
+    } catch {
+      /* Ignore storage restrictions */
+    }
+
+    autoModal.hidden = false;
+    autoModal.classList.add('is-open');
+    syncBodyScrollLock();
+    if (autoNameInput) autoNameInput.focus();
+  };
+
+  const markAutoPopupSubmitted = () => {
+    if (autoPopupTimerId !== null) {
+      clearTimeout(autoPopupTimerId);
+      autoPopupTimerId = null;
+    }
+    try {
+      sessionStorage.setItem(AUTO_POPUP_STORAGE_KEY, 'submitted');
+    } catch {
+      /* Ignore storage restrictions */
+    }
+  };
+
+  const scheduleAutoPopup = () => {
+    if (!autoModal) return;
+    try {
+      if (sessionStorage.getItem(AUTO_POPUP_STORAGE_KEY)) return;
+    } catch {
+      /* Proceed when sessionStorage unavailable */
+    }
+    autoPopupTimerId = setTimeout(() => {
+      autoPopupTimerId = null;
+      openAutoModal();
+    }, AUTO_POPUP_DELAY_MS);
+  };
+
+  document.querySelectorAll('.auto-enquiry-close, .auto-enquiry-backdrop').forEach((el) => {
+    el.addEventListener('click', () => closeAutoModal(true));
+  });
+
+  scheduleAutoPopup();
 
   const readUnlockedPlans = () => {
     try {
@@ -336,6 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const openUnlockModal = (trigger) => {
     if (!unlockModal || !trigger) return;
+    closeAutoModal(true);
     pendingUnlockTrigger = trigger;
 
     if (unlockForm) {
@@ -355,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     unlockModal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncBodyScrollLock();
     if (unlockNameInput) unlockNameInput.focus();
   };
 
@@ -363,11 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!unlockModal || unlockModal.hidden) return;
     unlockModal.hidden = true;
     pendingUnlockTrigger = null;
-    const anyOtherModalOpen = (lightbox && !lightbox.hidden) ||
-      Array.from(document.querySelectorAll('.legal-modal')).some((m) => !m.hidden);
-    if (!anyOtherModalOpen) {
-      document.body.style.overflow = '';
-    }
+    syncBodyScrollLock();
   };
 
   syncUnlockedPlanUI();
@@ -379,6 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* Global Escape & Lightbox Keyboard Navigation */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      closeAutoModal(true);
       closeUnlockModal();
       closeLightbox();
       closeAllLegalModals();
@@ -449,13 +546,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    if (configSelect) {
+    if (configSelect && configSelect.hasAttribute('required')) {
       if (!configSelect.value) {
         setFieldError(configSelect, 'Please select your preference.');
         isValid = false;
       } else {
         setFieldError(configSelect, '');
       }
+    } else if (configSelect) {
+      setFieldError(configSelect, '');
     }
 
     if (consentBox) {
@@ -474,6 +573,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById(formId);
     if (!form) return;
     const statusEl = form.querySelector('.form-status');
+    let isSubmitting = false;
 
     /* Clear errors dynamically on interaction */
     form.querySelectorAll('input, select, textarea').forEach((field) => {
@@ -491,6 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
       if (statusEl) {
         statusEl.className = 'form-status';
         statusEl.textContent = '';
@@ -511,9 +612,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       /* Support future configured backend endpoint while keeping current static handler functional */
       const endpoint = form.getAttribute('action') || form.dataset.endpoint || '';
+      const submitBtn = form.querySelector('button[type="submit"]');
+      isSubmitting = true;
+      if (submitBtn) submitBtn.disabled = true;
+
+      let backendConfirmed = false;
       if (endpoint) {
-        const submitBtn = form.querySelector('button[type="submit"]');
-        if (submitBtn) submitBtn.disabled = true;
         try {
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -521,27 +625,34 @@ document.addEventListener('DOMContentLoaded', () => {
             body: JSON.stringify({ name, phone, email, config })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          backendConfirmed = true;
         } catch {
           if (statusEl) {
             statusEl.className = 'form-status is-error';
             statusEl.textContent = 'Unable to submit enquiry right now. Please try again.';
           }
+          isSubmitting = false;
           if (submitBtn) submitBtn.disabled = false;
           return;
         }
-        if (submitBtn) submitBtn.disabled = false;
       }
+
+      isSubmitting = false;
+      if (submitBtn) submitBtn.disabled = false;
 
       const waText = encodeURIComponent(
         `Hello, my name is ${name} (${phone}). I would like to enquire about ${config} at Pristine Towers, Global City, Virar West.`
       );
 
+      markAutoPopupSubmitted();
+
       if (typeof onSuccess === 'function') {
-        onSuccess({ name, phone, email, config, waText });
+        onSuccess({ name, phone, email, config, waText, backendConfirmed });
       } else if (statusEl) {
         statusEl.className = 'form-status is-success';
-        statusEl.innerHTML =
-          `Details validated for <strong>${escapeHtml(name)}</strong> (${escapeHtml(config)}). Since this preview has no backend server connected, send directly via <a href="https://wa.me/919225256628?text=${waText}" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong></a> or call <a href="tel:+919225256628"><strong>+91 9225256628</strong></a>.`;
+        statusEl.innerHTML = backendConfirmed
+          ? `Thank you, <strong>${escapeHtml(name)}</strong>. Your enquiry for <strong>${escapeHtml(config)}</strong> has been received by our sales team.`
+          : `Details validated for <strong>${escapeHtml(name)}</strong> (${escapeHtml(config)}). Since this preview has no backend server connected, send directly via <a href="https://wa.me/${SALES_CONTACT.waNumber}?text=${waText}" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong></a> or call <a href="${SALES_CONTACT.telHref}"><strong>${SALES_CONTACT.display}</strong></a>.`;
       }
 
       form.reset();
@@ -561,6 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   attachFormHandler('main-enquiry-form');
   attachFormHandler('drawer-enquiry-form');
+  attachFormHandler('auto-enquiry-form');
   attachFormHandler('floorplan-unlock-form', () => {
     const targetTrigger = pendingUnlockTrigger;
     const planKey = targetTrigger?.getAttribute('data-plan-key') || '';
