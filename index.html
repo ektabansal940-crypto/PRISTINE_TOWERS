@@ -55,8 +55,8 @@
           <img
             src="assets/images/hero/pristine-logo.svg"
             alt="Pristine Towers official project logo"
-            width="54"
-            height="54"
+            width="56"
+            height="56"
             decoding="async"
           >
         </span>
@@ -66,23 +66,13 @@
         <ul class="nav-list">
           <li><a href="#about" class="nav-link">Overview</a></li>
           <li><a href="#apartments" class="nav-link">Residences</a></li>
-          <li><a href="#elevations" class="nav-link">Elevations</a></li>
           <li><a href="#amenities" class="nav-link">Amenities</a></li>
-          <li><a href="#floor-plans" class="nav-link">Plans</a></li>
-          <li><a href="#gallery" class="nav-link">Gallery</a></li>
           <li><a href="#connectivity" class="nav-link">Location</a></li>
-          <li><a href="#enquiry" class="nav-link">Enquire</a></li>
         </ul>
       </nav>
 
       <div class="header-actions">
-        <a href="tel:+919225256628" class="header-phone" aria-label="Call +91 9225256628">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-          </svg>
-          <span>+91 9225256628</span>
-        </a>
-        <button type="button" class="btn btn-gold btn-sm js-open-drawer">Enquire Now</button>
+        <button type="button" class="btn btn-header-enquire js-open-drawer">Enquire Now</button>
         <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="main-nav">
           <span></span>
           <span></span>
@@ -93,56 +83,65 @@
   </header>
 
   <main id="main-content">
-    <!-- 2. HERO BANNER WITH PROJECT IMAGE & ENQUIRY CTA -->
-    <section class="hero" id="hero" aria-label="Pristine Towers Hero Banner">
+    <!-- 2. HERO BANNER (GRAND REVEAL & DECEMBER EXCLUSIVE) -->
+    <section class="hero" id="hero" aria-label="Pristine Towers Grand Reveal Hero">
       <div class="hero-media">
-        <img
-          src="assets/images/hero/hero-banner.webp"
-          alt="Aerial architectural perspective of Pristine Towers residential towers and landscaped podium in Global City, Virar West"
-          width="1920"
-          height="950"
-          fetchpriority="high"
-          decoding="async"
-        >
+        <picture>
+          <source media="(max-width: 767px)" srcset="assets/images/hero/hero-unveiling-mobile.webp">
+          <img
+            src="assets/images/hero/hero-unveiling.webp"
+            alt="Pristine Towers residential towers in Virar West partially draped in rich red unveiling fabric against a deep burgundy sunset sky"
+            width="1376"
+            height="768"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </picture>
         <div class="hero-overlay" aria-hidden="true"></div>
       </div>
 
       <div class="container hero-content">
-        <div class="hero-badge reveal">
-          <span class="badge-dot" aria-hidden="true"></span>
-          <span>Ongoing Residential Development &bull; Global City, Virar West</span>
-        </div>
+        <div class="hero-copy">
+          <p class="hero-intro reveal">
+            <span>VIRAR&rsquo;S GRAND NEW LAUNCH</span>
+            <span class="hero-intro-line" aria-hidden="true"></span>
+          </p>
 
-        <h1 class="hero-title reveal">
-          Pristine Towers, Virar West
-          <span class="hero-subtitle-line">2 &amp; 3 BHK Flats with Large Decks in Global City</span>
-        </h1>
+          <h1 class="hero-title reveal">
+            A NEW ADDRESS.<br>
+            A GRAND REVEAL.
+          </h1>
 
-        <p class="hero-description reveal">
-          Four residential wings rising at Avenue K-1, Global City &mdash; planned with generous living spaces, wide balconies, two levels of lifestyle amenities, and ground-floor retail for everyday convenience.
-        </p>
+          <p class="hero-supporting reveal">
+            Unveiling premium residences by<br>
+            Bachraj Developers &amp; Parekh Developers
+          </p>
 
-        <div class="hero-cta-group reveal">
-          <a href="#enquiry" class="btn btn-gold">Schedule a Site Visit</a>
-          <a href="#floor-plans" class="btn btn-outline-light">View Floor Plans</a>
-        </div>
-
-        <div class="hero-meta-strip reveal" aria-label="Project Quick Summary">
-          <div class="hero-meta-item">
-            <span class="meta-label">Residences</span>
-            <strong class="meta-value">2 &amp; 3 BHK Homes</strong>
+          <div class="offer-card reveal" aria-label="December Exclusive Offer">
+            <div class="offer-card-copy">
+              <p class="offer-eyebrow">DECEMBER EXCLUSIVE</p>
+              <p class="offer-headline">
+                Get a complimentary <strong>iPhone</strong><br>
+                with a 3 or 4 BHK booking*
+              </p>
+              <p class="offer-disclaimer">Available for December bookings only. T&amp;C apply.</p>
+            </div>
+            <div class="offer-card-visual">
+              <img
+                src="assets/images/hero/iphone-offer.png"
+                alt="Complimentary smartphone offer visual"
+                width="140"
+                height="172"
+                decoding="async"
+              >
+            </div>
           </div>
-          <div class="hero-meta-item">
-            <span class="meta-label">Planning</span>
-            <strong class="meta-value">Layouts with Large Decks</strong>
-          </div>
-          <div class="hero-meta-item">
-            <span class="meta-label">Amenities &amp; Retail</span>
-            <strong class="meta-value">2 Amenity Levels + Ground Retail</strong>
-          </div>
-          <div class="hero-meta-item">
-            <span class="meta-label">MahaRERA Reg. No.</span>
-            <strong class="meta-value">PM1240002500755</strong>
+
+          <div class="hero-cta-group reveal">
+            <button type="button" class="btn btn-hero-enquire js-open-drawer">
+              <span>ENQUIRE NOW</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
           </div>
         </div>
       </div>
