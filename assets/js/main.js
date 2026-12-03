@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
      ------------------------------------------------------------------------ */
   const UNLOCK_STORAGE_KEY = 'pristine_unlocked_plans';
   const AUTO_POPUP_STORAGE_KEY = 'pristine_auto_enquiry_state';
-  const AUTO_POPUP_DELAY_MS = 5000;
+  const AUTO_POPUP_DELAY_MS = 1500;
 
   const autoModal = document.getElementById('auto-enquiry-modal');
   const autoForm = document.getElementById('auto-enquiry-form');
