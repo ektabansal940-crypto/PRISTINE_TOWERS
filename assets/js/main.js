@@ -414,12 +414,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const name = form.querySelector('input[name="name"]')?.value.trim() || 'Guest';
+      const phone = form.querySelector('input[name="phone"]')?.value.trim() || '';
       const config = form.querySelector('select[name="config"]')?.value || 'Pristine Towers';
+      const waText = encodeURIComponent(
+        `Hello, my name is ${name} (${phone}). I would like to enquire about ${config} at Pristine Towers, Global City, Virar West.`
+      );
 
       if (statusEl) {
         statusEl.className = 'form-status is-success';
         statusEl.innerHTML =
-          `Thank you, <strong>${escapeHtml(name)}</strong>! Your enquiry for <strong>${escapeHtml(config)}</strong> has been recorded. Our sales advisor will reach out on your number shortly, or call <a href="tel:+919225256628"><strong>+91 9225256628</strong></a>.`;
+          `Details validated for <strong>${escapeHtml(name)}</strong> (${escapeHtml(config)}). Since this preview has no backend server connected, send directly via <a href="https://wa.me/919225256628?text=${waText}" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong></a> or call <a href="tel:+919225256628"><strong>+91 9225256628</strong></a>.`;
       }
 
       form.reset();
