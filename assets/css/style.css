@@ -2156,7 +2156,7 @@ h1, h2, h3, h4 {
 }
 
 /* ==========================================================================
-   FLOOR PLAN BLUR GATE & UNLOCK MODAL
+   FLOOR PLAN CLICK-TO-ENQUIRE INTERACTION & MODAL
    ========================================================================== */
 .floorplan-gated {
   cursor: pointer;
@@ -2166,22 +2166,6 @@ h1, h2, h3, h4 {
 .floorplan-gated:hover {
   border-color: var(--color-gold);
   box-shadow: 0 12px 28px rgba(32, 45, 41, 0.14);
-}
-
-.floorplan-gated:not(.is-unlocked) img {
-  filter: blur(6.5px);
-  transform: scale(1.03);
-  transition: filter 0.35s ease, transform 0.35s ease;
-}
-
-.floorplan-gated:not(.is-unlocked):hover img {
-  filter: blur(5px);
-  transform: scale(1.045);
-}
-
-.floorplan-gated.is-unlocked img {
-  filter: blur(0);
-  transition: filter 0.4s ease, transform 0.5s ease;
 }
 
 .fp-unlock-modal {
@@ -2201,8 +2185,7 @@ h1, h2, h3, h4 {
 .fp-unlock-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(22, 4, 7, 0.84);
-  backdrop-filter: blur(5px);
+  background: rgba(22, 4, 7, 0.72);
 }
 
 .fp-unlock-dialog {
