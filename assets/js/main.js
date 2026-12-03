@@ -189,6 +189,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.lightbox-trigger').forEach((trigger) => {
     trigger.addEventListener('click', () => {
+      if (trigger.hasAttribute('data-plan-key') && !trigger.classList.contains('is-unlocked')) {
+        openUnlockModal(trigger);
+        return;
+      }
       const src = trigger.getAttribute('data-lightbox-src') || '';
       const caption = trigger.getAttribute('data-lightbox-caption') || '';
       const alt = trigger.querySelector('img')?.getAttribute('alt') || caption;
@@ -288,9 +292,94 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('click', closeAllLegalModals);
   });
 
+  /* ------------------------------------------------------------------------
+     6b. Floor Plan Blur Gate & Enquiry Unlock Modal
+     ------------------------------------------------------------------------ */
+  const UNLOCK_STORAGE_KEY = 'pristine_unlocked_plans';
+  const unlockModal = document.getElementById('floorplan-unlock-modal');
+  const unlockForm = document.getElementById('floorplan-unlock-form');
+  const unlockConfigSelect = document.getElementById('fp-unlock-config');
+  const unlockNameInput = document.getElementById('fp-unlock-name');
+  let pendingUnlockTrigger = null;
+
+  const readUnlockedPlans = () => {
+    try {
+      const raw = sessionStorage.getItem(UNLOCK_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      return new Set();
+    }
+  };
+
+  const unlockedPlans = readUnlockedPlans();
+
+  const syncUnlockedPlanUI = () => {
+    document.querySelectorAll('.floorplan-gated[data-plan-key]').forEach((el) => {
+      const key = el.getAttribute('data-plan-key');
+      if (key && unlockedPlans.has(key)) {
+        el.classList.add('is-unlocked');
+      }
+    });
+  };
+
+  const unlockPlanForSession = (planKey) => {
+    if (!planKey) return;
+    unlockedPlans.add(planKey);
+    try {
+      sessionStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(Array.from(unlockedPlans)));
+    } catch {
+      /* Ignore storage quota restrictions in private mode */
+    }
+    syncUnlockedPlanUI();
+  };
+
+  const openUnlockModal = (trigger) => {
+    if (!unlockModal || !trigger) return;
+    pendingUnlockTrigger = trigger;
+
+    if (unlockForm) {
+      unlockForm.querySelectorAll('.has-error').forEach((grp) => grp.classList.remove('has-error'));
+      unlockForm.querySelectorAll('.field-error').forEach((el) => { el.textContent = ''; });
+      const statusEl = unlockForm.querySelector('.form-status');
+      if (statusEl) {
+        statusEl.className = 'form-status';
+        statusEl.textContent = '';
+      }
+    }
+
+    const configVal = trigger.getAttribute('data-plan-config') || '';
+    if (unlockConfigSelect && configVal) {
+      const optMatch = Array.from(unlockConfigSelect.options).some((opt) => opt.value === configVal);
+      if (optMatch) unlockConfigSelect.value = configVal;
+    }
+
+    unlockModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (unlockNameInput) unlockNameInput.focus();
+  };
+
+  const closeUnlockModal = () => {
+    if (!unlockModal || unlockModal.hidden) return;
+    unlockModal.hidden = true;
+    pendingUnlockTrigger = null;
+    const anyOtherModalOpen = (lightbox && !lightbox.hidden) ||
+      Array.from(document.querySelectorAll('.legal-modal')).some((m) => !m.hidden);
+    if (!anyOtherModalOpen) {
+      document.body.style.overflow = '';
+    }
+  };
+
+  syncUnlockedPlanUI();
+
+  document.querySelectorAll('.fp-unlock-close, .fp-unlock-backdrop').forEach((el) => {
+    el.addEventListener('click', closeUnlockModal);
+  });
+
   /* Global Escape & Lightbox Keyboard Navigation */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      closeUnlockModal();
       closeLightbox();
       closeAllLegalModals();
       closeMobileNav();
@@ -381,24 +470,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return isValid;
   };
 
-  const attachFormHandler = (formId) => {
+  const attachFormHandler = (formId, onSuccess = null) => {
     const form = document.getElementById(formId);
     if (!form) return;
     const statusEl = form.querySelector('.form-status');
 
     /* Clear errors dynamically on interaction */
     form.querySelectorAll('input, select, textarea').forEach((field) => {
-      field.addEventListener('input', () => {
+      const clearErr = () => {
         if (field.name === 'consent') {
           const consentError = form.querySelector('.consent-error');
           if (consentError) consentError.textContent = '';
         } else {
           setFieldError(field, '');
         }
-      });
+      };
+      field.addEventListener('input', clearErr);
+      field.addEventListener('change', clearErr);
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (statusEl) {
         statusEl.className = 'form-status';
@@ -415,12 +506,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const name = form.querySelector('input[name="name"]')?.value.trim() || 'Guest';
       const phone = form.querySelector('input[name="phone"]')?.value.trim() || '';
+      const email = form.querySelector('input[name="email"]')?.value.trim() || '';
       const config = form.querySelector('select[name="config"]')?.value || 'Pristine Towers';
+
+      /* Support future configured backend endpoint while keeping current static handler functional */
+      const endpoint = form.getAttribute('action') || form.dataset.endpoint || '';
+      if (endpoint) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ name, phone, email, config })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        } catch {
+          if (statusEl) {
+            statusEl.className = 'form-status is-error';
+            statusEl.textContent = 'Unable to submit enquiry right now. Please try again.';
+          }
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
+        if (submitBtn) submitBtn.disabled = false;
+      }
+
       const waText = encodeURIComponent(
         `Hello, my name is ${name} (${phone}). I would like to enquire about ${config} at Pristine Towers, Global City, Virar West.`
       );
 
-      if (statusEl) {
+      if (typeof onSuccess === 'function') {
+        onSuccess({ name, phone, email, config, waText });
+      } else if (statusEl) {
         statusEl.className = 'form-status is-success';
         statusEl.innerHTML =
           `Details validated for <strong>${escapeHtml(name)}</strong> (${escapeHtml(config)}). Since this preview has no backend server connected, send directly via <a href="https://wa.me/919225256628?text=${waText}" target="_blank" rel="noopener noreferrer"><strong>WhatsApp</strong></a> or call <a href="tel:+919225256628"><strong>+91 9225256628</strong></a>.`;
@@ -443,6 +561,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   attachFormHandler('main-enquiry-form');
   attachFormHandler('drawer-enquiry-form');
+  attachFormHandler('floorplan-unlock-form', () => {
+    const targetTrigger = pendingUnlockTrigger;
+    const planKey = targetTrigger?.getAttribute('data-plan-key') || '';
+    unlockPlanForSession(planKey);
+    closeUnlockModal();
+
+    if (targetTrigger) {
+      const src = targetTrigger.getAttribute('data-lightbox-src') || '';
+      const caption = targetTrigger.getAttribute('data-lightbox-caption') || '';
+      const alt = targetTrigger.querySelector('img')?.getAttribute('alt') || caption;
+      activeGalleryIndex = -1;
+      renderLightbox(src, alt, caption, false);
+    }
+  });
 
   /* ------------------------------------------------------------------------
      8. Scroll Reveal Animations
