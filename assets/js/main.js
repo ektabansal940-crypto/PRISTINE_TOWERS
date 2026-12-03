@@ -1,0 +1,463 @@
+/* ==========================================================================
+   PRISTINE TOWERS — Main JavaScript
+   Handles navigation, sticky header, tabs, lightbox, side drawer,
+   scroll reveals, back-to-top, and client-side enquiry validation.
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  const header = document.getElementById('site-header');
+  const navToggle = document.getElementById('nav-toggle');
+  const mainNav = document.getElementById('main-nav');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const backToTopBtn = document.getElementById('back-to-top');
+  const yearEl = document.getElementById('current-year');
+
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  /* ------------------------------------------------------------------------
+     1. Sticky Header & Back-to-Top Visibility
+     ------------------------------------------------------------------------ */
+  const handleScroll = () => {
+    const scrollY = window.scrollY || window.pageYOffset;
+    if (header) {
+      header.classList.toggle('is-scrolled', scrollY > 40);
+    }
+    if (backToTopBtn) {
+      backToTopBtn.classList.toggle('is-visible', scrollY > 450);
+    }
+  };
+
+  window.addEventListener('scroll', handleScroll, { passive: true });
+  handleScroll();
+
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Responsive Mobile Navigation
+     ------------------------------------------------------------------------ */
+  const closeMobileNav = () => {
+    if (!mainNav || !navToggle) return;
+    mainNav.classList.remove('is-open');
+    navToggle.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  };
+
+  if (navToggle && mainNav) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = mainNav.classList.toggle('is-open');
+      navToggle.classList.toggle('is-open', isOpen);
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', closeMobileNav);
+    });
+  }
+
+  /* Active section highlight on scroll */
+  const observedSections = document.querySelectorAll('main section[id]');
+  if ('IntersectionObserver' in window && observedSections.length) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach((link) => {
+              link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+    );
+    observedSections.forEach((sec) => navObserver.observe(sec));
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Reusable Tab Switcher Helper
+     ------------------------------------------------------------------------ */
+  const initTabs = (tabSelector, panelSelector, tabAttr, panelAttr, useIdMatch = false) => {
+    const tabs = document.querySelectorAll(tabSelector);
+    const panels = document.querySelectorAll(panelSelector);
+    if (!tabs.length || !panels.length) return null;
+
+    const activate = (targetKey) => {
+      tabs.forEach((tab) => {
+        const isMatch = tab.getAttribute(tabAttr) === targetKey;
+        tab.classList.toggle('is-active', isMatch);
+        tab.setAttribute('aria-selected', String(isMatch));
+      });
+
+      panels.forEach((panel) => {
+        const panelKey = useIdMatch ? panel.id : panel.getAttribute(panelAttr);
+        panel.classList.toggle('is-active', panelKey === targetKey);
+      });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetKey = tab.getAttribute(tabAttr);
+        if (targetKey) activate(targetKey);
+      });
+    });
+
+    return activate;
+  };
+
+  /* Architectural Elevations (Day / Night) */
+  initTabs('.toggle-btn', '.elevation-panel', 'data-elevation', 'data-elevation-panel', false);
+
+  /* Floor Plans Tabs */
+  const activateFloorPlan = initTabs('.fp-tab', '.fp-panel', 'data-fp-target', 'id', true);
+
+  /* Connectivity Tabs */
+  const connTabs = document.querySelectorAll('.conn-tab');
+  const connPanels = document.querySelectorAll('.conn-panel');
+  connTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-conn');
+      connTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      connPanels.forEach((panel) => {
+        panel.classList.toggle('is-active', panel.id === `conn-${target}`);
+      });
+    });
+  });
+
+  /* Floor plan deep-links from 2 BHK / 3 BHK cards */
+  document.querySelectorAll('.js-select-fp').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const fpTab = btn.getAttribute('data-fp-tab');
+      if (fpTab && activateFloorPlan) {
+        activateFloorPlan(fpTab);
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     4. Lightbox Viewer (Gallery Carousel + Single Plan/Map Zoom)
+     ------------------------------------------------------------------------ */
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxClose = document.querySelector('.lightbox-close');
+  const lightboxBackdrop = document.querySelector('.lightbox-backdrop');
+  const lightboxPrev = document.querySelector('.lightbox-prev');
+  const lightboxNext = document.querySelector('.lightbox-next');
+
+  const galleryItems = Array.from(document.querySelectorAll('.js-gallery-item')).map((el) => ({
+    src: el.getAttribute('data-lightbox-src') || '',
+    caption: el.getAttribute('data-lightbox-caption') || '',
+    alt: el.querySelector('img')?.getAttribute('alt') || ''
+  }));
+
+  let activeGalleryIndex = -1;
+
+  const renderLightbox = (src, alt, caption, isGalleryMode) => {
+    if (!lightbox || !lightboxImg || !lightboxCaption) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || caption;
+    lightboxCaption.textContent = caption;
+
+    if (lightboxPrev && lightboxNext) {
+      lightboxPrev.hidden = !isGalleryMode;
+      lightboxNext.hidden = !isGalleryMode;
+    }
+
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    if (lightboxImg) lightboxImg.src = '';
+    activeGalleryIndex = -1;
+    document.body.style.overflow = '';
+  };
+
+  document.querySelectorAll('.lightbox-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const src = trigger.getAttribute('data-lightbox-src') || '';
+      const caption = trigger.getAttribute('data-lightbox-caption') || '';
+      const alt = trigger.querySelector('img')?.getAttribute('alt') || caption;
+      activeGalleryIndex = -1;
+      renderLightbox(src, alt, caption, false);
+    });
+  });
+
+  document.querySelectorAll('.js-gallery-item').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const idx = Number(trigger.getAttribute('data-index') || 0);
+      activeGalleryIndex = idx;
+      const item = galleryItems[idx];
+      if (item) {
+        renderLightbox(item.src, item.alt, item.caption, true);
+      }
+    });
+  });
+
+  const stepGallery = (delta) => {
+    if (activeGalleryIndex < 0 || !galleryItems.length) return;
+    activeGalleryIndex = (activeGalleryIndex + delta + galleryItems.length) % galleryItems.length;
+    const item = galleryItems[activeGalleryIndex];
+    renderLightbox(item.src, item.alt, item.caption, true);
+  };
+
+  if (lightboxPrev) lightboxPrev.addEventListener('click', () => stepGallery(-1));
+  if (lightboxNext) lightboxNext.addEventListener('click', () => stepGallery(1));
+  if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+  if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', closeLightbox);
+
+  /* ------------------------------------------------------------------------
+     5. Sticky Side Enquiry Drawer & Configuration Pre-fill
+     ------------------------------------------------------------------------ */
+  const sideDrawer = document.getElementById('side-drawer');
+  const drawerTab = document.querySelector('.side-drawer-tab');
+  const drawerConfigSelect = sideDrawer ? sideDrawer.querySelector('select[name="config"]') : null;
+
+  const setDrawerOpen = (open) => {
+    if (!sideDrawer) return;
+    sideDrawer.classList.toggle('is-open', open);
+    if (drawerTab) drawerTab.setAttribute('aria-expanded', String(open));
+  };
+
+  document.querySelectorAll('.js-toggle-drawer').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const isOpen = sideDrawer?.classList.contains('is-open');
+      setDrawerOpen(!isOpen);
+    });
+  });
+
+  document.querySelectorAll('.js-open-drawer').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setDrawerOpen(true);
+    });
+  });
+
+  document.querySelectorAll('.js-close-drawer').forEach((btn) => {
+    btn.addEventListener('click', () => setDrawerOpen(false));
+  });
+
+  document.querySelectorAll('.js-enquire-config').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const config = btn.getAttribute('data-config') || '';
+      if (drawerConfigSelect && config) {
+        const optionExists = Array.from(drawerConfigSelect.options).some((opt) => opt.value === config);
+        if (optionExists) drawerConfigSelect.value = config;
+      }
+      setDrawerOpen(true);
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     6. Legal Modals (RERA & Project Disclaimer)
+     ------------------------------------------------------------------------ */
+  const closeAllLegalModals = () => {
+    document.querySelectorAll('.legal-modal').forEach((modal) => {
+      modal.hidden = true;
+    });
+    if (!lightbox || lightbox.hidden) {
+      document.body.style.overflow = '';
+    }
+  };
+
+  document.querySelectorAll('.js-open-modal').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const modalId = btn.getAttribute('data-modal');
+      const modal = modalId ? document.getElementById(modalId) : null;
+      if (modal) {
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+      }
+    });
+  });
+
+  document.querySelectorAll('.legal-modal-close, .legal-modal-backdrop').forEach((el) => {
+    el.addEventListener('click', closeAllLegalModals);
+  });
+
+  /* Global Escape & Lightbox Keyboard Navigation */
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeLightbox();
+      closeAllLegalModals();
+      closeMobileNav();
+      setDrawerOpen(false);
+    } else if (lightbox && !lightbox.hidden && activeGalleryIndex >= 0) {
+      if (e.key === 'ArrowLeft') stepGallery(-1);
+      if (e.key === 'ArrowRight') stepGallery(1);
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     7. Enquiry Forms Validation & Client-Side Confirmation
+     ------------------------------------------------------------------------ */
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  const normalizeIndianPhone = (raw) => {
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+    if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+    return digits;
+  };
+
+  const setFieldError = (input, message) => {
+    const group = input.closest('.form-group');
+    const errorEl = group ? group.querySelector('.field-error') : null;
+    if (group) group.classList.toggle('has-error', Boolean(message));
+    if (errorEl) errorEl.textContent = message;
+  };
+
+  const validateForm = (form) => {
+    let isValid = true;
+
+    const nameInput = form.querySelector('input[name="name"]');
+    const phoneInput = form.querySelector('input[name="phone"]');
+    const emailInput = form.querySelector('input[name="email"]');
+    const configSelect = form.querySelector('select[name="config"]');
+    const consentBox = form.querySelector('input[name="consent"]');
+    const consentError = form.querySelector('.consent-error');
+
+    if (nameInput) {
+      const val = nameInput.value.trim();
+      if (val.length < 2) {
+        setFieldError(nameInput, 'Please enter your full name.');
+        isValid = false;
+      } else {
+        setFieldError(nameInput, '');
+      }
+    }
+
+    if (phoneInput) {
+      const normalized = normalizeIndianPhone(phoneInput.value);
+      if (!/^[6-9]\d{9}$/.test(normalized)) {
+        setFieldError(phoneInput, 'Enter a valid 10-digit Indian mobile number.');
+        isValid = false;
+      } else {
+        setFieldError(phoneInput, '');
+      }
+    }
+
+    if (emailInput) {
+      const val = emailInput.value.trim();
+      if (!EMAIL_REGEX.test(val)) {
+        setFieldError(emailInput, 'Please enter a valid email address.');
+        isValid = false;
+      } else {
+        setFieldError(emailInput, '');
+      }
+    }
+
+    if (configSelect) {
+      if (!configSelect.value) {
+        setFieldError(configSelect, 'Please select your preference.');
+        isValid = false;
+      } else {
+        setFieldError(configSelect, '');
+      }
+    }
+
+    if (consentBox) {
+      if (!consentBox.checked) {
+        if (consentError) consentError.textContent = 'Please accept authorization to submit.';
+        isValid = false;
+      } else if (consentError) {
+        consentError.textContent = '';
+      }
+    }
+
+    return isValid;
+  };
+
+  const attachFormHandler = (formId) => {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    const statusEl = form.querySelector('.form-status');
+
+    /* Clear errors dynamically on interaction */
+    form.querySelectorAll('input, select, textarea').forEach((field) => {
+      field.addEventListener('input', () => {
+        if (field.name === 'consent') {
+          const consentError = form.querySelector('.consent-error');
+          if (consentError) consentError.textContent = '';
+        } else {
+          setFieldError(field, '');
+        }
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (statusEl) {
+        statusEl.className = 'form-status';
+        statusEl.textContent = '';
+      }
+
+      if (!validateForm(form)) {
+        if (statusEl) {
+          statusEl.className = 'form-status is-error';
+          statusEl.textContent = 'Please review the highlighted fields before submitting.';
+        }
+        return;
+      }
+
+      const name = form.querySelector('input[name="name"]')?.value.trim() || 'Guest';
+      const config = form.querySelector('select[name="config"]')?.value || 'Pristine Towers';
+
+      if (statusEl) {
+        statusEl.className = 'form-status is-success';
+        statusEl.innerHTML =
+          `Thank you, <strong>${escapeHtml(name)}</strong>! Your enquiry for <strong>${escapeHtml(config)}</strong> has been recorded. Our sales advisor will reach out on your number shortly, or call <a href="tel:+919225256628"><strong>+91 9225256628</strong></a>.`;
+      }
+
+      form.reset();
+      const consentBox = form.querySelector('input[name="consent"]');
+      if (consentBox) consentBox.checked = true;
+    });
+  };
+
+  const escapeHtml = (str) =>
+    str.replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[ch]));
+
+  attachFormHandler('main-enquiry-form');
+  attachFormHandler('drawer-enquiry-form');
+
+  /* ------------------------------------------------------------------------
+     8. Scroll Reveal Animations
+     ------------------------------------------------------------------------ */
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && revealEls.length) {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-revealed'));
+  }
+});
