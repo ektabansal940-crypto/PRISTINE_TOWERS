@@ -640,18 +640,35 @@ document.addEventListener('DOMContentLoaded', () => {
           };
           const loc = window.location || {};
           const isLocalPreview = !loc.hostname || loc.hostname === '127.0.0.1' || loc.hostname === 'localhost' || loc.protocol === 'file:';
+          const postToEndpoint = async (url) => {
+            const r = await fetch(url, reqInit);
+            const ct = (r.headers && typeof r.headers.get === 'function') ? (r.headers.get('content-type') || '') : '';
+            return { r, ct };
+          };
           let res;
+          let contentType = '';
           try {
-            res = await fetch(endpoint, reqInit);
+            const first = await postToEndpoint(endpoint);
+            res = first.r;
+            contentType = first.ct;
           } catch (primaryErr) {
             if (isLocalPreview && endpoint === 'send-enquiry.php') {
-              res = await fetch('http://127.0.0.1:3001/send-enquiry.php', reqInit);
+              const fallback = await postToEndpoint('http://127.0.0.1:3001/send-enquiry.php');
+              res = fallback.r;
+              contentType = fallback.ct;
             } else {
               throw primaryErr;
             }
           }
-          if ((res.status === 404 || res.status === 405) && isLocalPreview && endpoint === 'send-enquiry.php') {
-            res = await fetch('http://127.0.0.1:3001/send-enquiry.php', reqInit);
+          if (
+            isLocalPreview &&
+            endpoint === 'send-enquiry.php' &&
+            (!res.ok || (contentType && !contentType.includes('application/json'))) &&
+            !(res.status === 400 && contentType.includes('application/json'))
+          ) {
+            const fallback = await postToEndpoint('http://127.0.0.1:3001/send-enquiry.php');
+            res = fallback.r;
+            contentType = fallback.ct;
           }
 
           let data = {};

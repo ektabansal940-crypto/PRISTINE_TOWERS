@@ -121,13 +121,15 @@ function createLineReader(socket) {
     async readResponse() {
       const lines = [];
       while (true) {
-        if (!queue.length) {
+        let line;
+        if (queue.length) {
+          line = queue.shift();
+        } else {
           if (closedErr) throw closedErr;
-          await new Promise((resolve, reject) => {
+          line = await new Promise((resolve, reject) => {
             waiting = { resolve, reject };
           });
         }
-        const line = queue.shift();
         lines.push(line);
         if (line.length >= 4 && line[3] === ' ') {
           return { code: Number(line.slice(0, 3)), text: lines.join('\n') };
