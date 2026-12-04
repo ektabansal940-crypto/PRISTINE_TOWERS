@@ -420,9 +420,11 @@ h1, h2, h3, h4 {
   top: -5%;
   right: 0;
   bottom: 0;
-  left: 0;
+  left: 35%;
   z-index: 0;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.28) 9%, rgba(0, 0, 0, 0.8) 18%, #000 25%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.28) 9%, rgba(0, 0, 0, 0.8) 18%, #000 25%);
 }
 
 .hero-media picture,
@@ -434,7 +436,7 @@ h1, h2, h3, h4 {
 
 .hero-media img {
   object-fit: cover;
-  object-position: center bottom;
+  object-position: 24% bottom;
 }
 
 @keyframes heroDrift {
@@ -456,7 +458,7 @@ h1, h2, h3, h4 {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(24, 2, 4, 0.72) 0%, rgba(24, 2, 4, 0.36) 28%, rgba(24, 2, 4, 0) 48%);
+  background: linear-gradient(90deg, rgba(22, 1, 2, 0.72) 0%, rgba(22, 1, 2, 0.28) 16%, rgba(22, 1, 2, 0) 26%);
 }
 
 .hero-content {
@@ -2453,6 +2455,79 @@ h1, h2, h3, h4 {
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (Tablet & Mobile)
    ========================================================================== */
+/* Desktop hero left-side content alignment & scale (>= 1121px) */
+@media (min-width: 1121px) {
+  .hero-content {
+    max-width: none;
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: clamp(40px, 5vw, 80px);
+  }
+
+  .hero-copy {
+    max-width: min(690px, 44vw);
+    text-align: left;
+  }
+
+  .hero-intro {
+    font-size: clamp(0.95rem, 1.08vw, 1.16rem);
+    letter-spacing: 0.2em;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .hero-intro-line {
+    flex: 0 0 clamp(88px, 6.2vw, 118px);
+  }
+
+  .hero-title {
+    font-size: clamp(2.75rem, 4.05vw, 4.2rem);
+    font-weight: 500;
+    color: #F3E4CB;
+    line-height: 1.07;
+    letter-spacing: 0.012em;
+    margin-bottom: 20px;
+    white-space: nowrap;
+  }
+
+  .hero-supporting {
+    font-size: clamp(1.06rem, 1.28vw, 1.3rem);
+    line-height: 1.56;
+    margin-bottom: 30px;
+  }
+
+  .hero-copy .offer-card {
+    max-width: min(585px, 40vw);
+    grid-template-columns: 1fr 130px;
+    padding: 22px 26px;
+    margin-bottom: 28px;
+  }
+
+  .offer-eyebrow {
+    font-size: clamp(1.06rem, 1.2vw, 1.22rem);
+    margin-bottom: 7px;
+  }
+
+  .offer-headline {
+    font-size: clamp(1.14rem, 1.3vw, 1.34rem);
+    line-height: 1.36;
+    margin-bottom: 10px;
+  }
+
+  .offer-disclaimer {
+    font-size: 0.8rem;
+  }
+
+  .offer-card-visual img {
+    max-width: 122px;
+  }
+
+  .btn-hero-enquire {
+    padding: 16px 40px;
+    font-size: 0.98rem;
+  }
+}
+
 /* Laptop optimization (1121px - 1380px, e.g. 1366x768) */
 @media (min-width: 1121px) and (max-width: 1380px) {
   .hero {
@@ -2461,30 +2536,33 @@ h1, h2, h3, h4 {
     padding-bottom: 58px;
   }
 
-  .hero-media {
-    left: 0;
-  }
-
   .hero-copy {
-    max-width: 470px;
+    max-width: min(560px, 43vw);
   }
 
   .hero-intro {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .hero-title {
-    font-size: clamp(2.35rem, 3.9vw, 3.45rem);
+    font-size: clamp(2.45rem, 3.6vw, 3.35rem);
     margin-bottom: 14px;
   }
 
   .hero-supporting {
+    font-size: clamp(0.98rem, 1.2vw, 1.12rem);
     margin-bottom: 20px;
   }
 
-  .offer-card {
-    padding: 18px 20px;
-    margin-bottom: 20px;
+  .hero-copy .offer-card {
+    max-width: min(490px, 39vw);
+    grid-template-columns: 1fr 112px;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+  }
+
+  .offer-card-visual img {
+    max-width: 106px;
   }
 }
 
@@ -2558,6 +2636,8 @@ h1, h2, h3, h4 {
     height: auto;
     aspect-ratio: 16 / 8.15;
     max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .hero-media img {
