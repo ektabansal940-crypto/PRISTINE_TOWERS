@@ -3,7 +3,8 @@
 .env.*
 !.env.example
 
-# Dependencies & system files
+# Logs & dependencies
+logs/
 vendor/
 node_modules/
 .DS_Store

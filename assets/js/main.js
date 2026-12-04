@@ -639,7 +639,7 @@ document.addEventListener('DOMContentLoaded', () => {
             body: payloadJson
           };
           const loc = window.location || {};
-          const isLocalPreview = !loc.hostname || loc.hostname === '127.0.0.1' || loc.hostname === 'localhost' || loc.protocol === 'file:';
+          const isLocalPreview = !loc.hostname || loc.hostname === '127.0.0.1' || loc.hostname === 'localhost' || loc.hostname === '[::1]' || loc.protocol === 'file:';
           const postToEndpoint = async (url) => {
             const r = await fetch(url, reqInit);
             const ct = (r.headers && typeof r.headers.get === 'function') ? (r.headers.get('content-type') || '') : '';

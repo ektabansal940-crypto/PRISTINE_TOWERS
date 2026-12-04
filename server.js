@@ -241,11 +241,23 @@ async function sendSmtpMail(cfg, mail) {
   }
 }
 
+function logServerError(msg) {
+  console.error('[SMTP Error]', msg);
+  try {
+    const logDir = path.join(ROOT_DIR, 'logs');
+    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
+    fs.appendFileSync(path.join(logDir, 'enquiry-errors.log'), `[${new Date().toISOString()}] ${msg}\n`);
+  } catch {
+    /* ignore write errors */
+  }
+}
+
 function applyCors(req, res) {
-  const origin = req.headers.origin || '*';
-  res.setHeader('Access-Control-Allow-Origin', origin);
+  const origin = req.headers.origin;
+  res.setHeader('Access-Control-Allow-Origin', origin && origin !== 'null' ? origin : '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Access-Control-Allow-Private-Network', 'true');
 }
 
 function sendJson(res, status, obj) {
@@ -352,7 +364,7 @@ ${optionalRows}
     console.log(`[SMTP] Sent enquiry from ${name} (${phoneNorm}, ${source}) -> ${smtpCfg.toEmail}`);
     return sendJson(res, 200, { ok: true, message: 'Thank you! Your enquiry has been sent to our sales team.' });
   } catch (err) {
-    console.error('[SMTP Error]', err.message);
+    logServerError(`${source} | ${err.message}`);
     return sendJson(res, 500, {
       ok: false,
       error: 'Unable to send enquiry right now. Please try again or contact us on +91 97303 69917.'
@@ -367,8 +379,16 @@ function serveStatic(req, res, urlPath) {
     res.writeHead(403);
     return res.end('Forbidden');
   }
-  const base = path.basename(safePath);
-  if (base.startsWith('.env') || base === '.htaccess' || base === '.gitignore' || base.startsWith('.git') || base === 'server.js') {
+  const relNorm = path.normalize(rel);
+  if (
+    base.startsWith('.env') ||
+    base === '.htaccess' ||
+    base === '.gitignore' ||
+    base.startsWith('.git') ||
+    base === 'server.js' ||
+    relNorm.startsWith(`logs${path.sep}`) ||
+    base === 'logs'
+  ) {
     res.writeHead(403);
     return res.end('Forbidden');
   }

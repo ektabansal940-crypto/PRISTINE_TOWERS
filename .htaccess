@@ -1,5 +1,5 @@
-# Prevent web access to environment and git files on Apache / cPanel
-<FilesMatch "^\.(env|git|htaccess)">
+# Prevent web access to environment, logs, and git files on Apache / cPanel
+<FilesMatch "(^\.(env|git|htaccess)|\.log$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

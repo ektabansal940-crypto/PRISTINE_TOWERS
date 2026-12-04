@@ -229,7 +229,8 @@ $visitDate = trim((string) ($payload['visitDate'] ?? ''));
 $message = trim((string) ($payload['message'] ?? ''));
 $source = trim((string) ($payload['source'] ?? 'Website Enquiry Form'));
 
-if (mb_strlen($name) < 2) {
+$nameLen = function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name);
+if ($nameLen < 2) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Please enter your full name.']);
     exit;
@@ -326,7 +327,12 @@ try {
         'message' => 'Thank you! Your enquiry has been sent to our sales team.',
     ]);
 } catch (Throwable $err) {
-    error_log('[Pristine Towers SMTP] ' . $err->getMessage());
+    $techMsg = "[Pristine Towers SMTP] ({$source}) " . $err->getMessage();
+    error_log($techMsg);
+    $logDir = __DIR__ . '/logs';
+    if (is_dir($logDir) || @mkdir($logDir, 0750, true)) {
+        @file_put_contents($logDir . '/enquiry-errors.log', '[' . date('c') . '] ' . $techMsg . PHP_EOL, FILE_APPEND);
+    }
     http_response_code(500);
     echo json_encode([
         'ok'    => false,
