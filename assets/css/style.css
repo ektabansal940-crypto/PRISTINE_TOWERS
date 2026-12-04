@@ -417,14 +417,14 @@ h1, h2, h3, h4 {
 
 .hero-media {
   position: absolute;
-  top: -5%;
+  top: -4%;
   right: 0;
   bottom: 0;
-  left: 35%;
+  left: 28%;
   z-index: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.28) 9%, rgba(0, 0, 0, 0.8) 18%, #000 25%);
-  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.28) 9%, rgba(0, 0, 0, 0.8) 18%, #000 25%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 9%, rgba(0, 0, 0, 0.85) 17%, #000 24%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.35) 9%, rgba(0, 0, 0, 0.85) 17%, #000 24%);
 }
 
 .hero-media picture,
@@ -436,7 +436,7 @@ h1, h2, h3, h4 {
 
 .hero-media img {
   object-fit: cover;
-  object-position: 24% bottom;
+  object-position: 14% bottom;
 }
 
 @keyframes heroDrift {
@@ -2634,7 +2634,7 @@ h1, h2, h3, h4 {
     bottom: auto;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 8.15;
+    aspect-ratio: 16 / 8.4;
     max-height: none;
     -webkit-mask-image: none;
     mask-image: none;
@@ -2747,7 +2747,7 @@ h1, h2, h3, h4 {
   }
 
   .hero-media {
-    aspect-ratio: 576 / 885;
+    aspect-ratio: 16 / 8.8;
     max-height: none;
   }
 

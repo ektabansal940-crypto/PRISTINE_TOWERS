@@ -1,0 +1,10 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & system files
+vendor/
+node_modules/
+.DS_Store
+Thumbs.db

@@ -605,16 +605,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const FORM_SOURCES = {
+        'main-enquiry-form': 'Main Enquiry Form',
+        'drawer-enquiry-form': 'Quick Enquiry Drawer',
+        'auto-enquiry-form': 'Welcome Popup',
+        'floorplan-unlock-form': 'Floor Plan Unlock Modal'
+      };
       const name = form.querySelector('input[name="name"]')?.value.trim() || 'Guest';
       const phone = form.querySelector('input[name="phone"]')?.value.trim() || '';
       const email = form.querySelector('input[name="email"]')?.value.trim() || '';
       const config = form.querySelector('select[name="config"]')?.value || 'Pristine Towers';
+      const visitDate = form.querySelector('input[name="visitDate"]')?.value.trim() || '';
+      const message = form.querySelector('textarea[name="message"]')?.value.trim() || '';
+      const source = FORM_SOURCES[formId] || 'Website Enquiry Form';
 
-      /* Support future configured backend endpoint while keeping current static handler functional */
+      /* Submit to configured PHP SMTP endpoint while keeping static fallback intact */
       const endpoint = form.getAttribute('action') || form.dataset.endpoint || '';
       const submitBtn = form.querySelector('button[type="submit"]');
+      const origBtnText = submitBtn ? submitBtn.textContent : '';
       isSubmitting = true;
-      if (submitBtn) submitBtn.disabled = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
 
       let backendConfirmed = false;
       if (endpoint) {
@@ -622,23 +635,37 @@ document.addEventListener('DOMContentLoaded', () => {
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ name, phone, email, config })
+            body: JSON.stringify({ name, phone, email, config, visitDate, message, source })
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          let data = {};
+          if (typeof res.json === 'function') {
+            try { data = await res.json(); } catch { data = {}; }
+          }
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
           backendConfirmed = true;
-        } catch {
+        } catch (err) {
           if (statusEl) {
             statusEl.className = 'form-status is-error';
-            statusEl.textContent = 'Unable to submit enquiry right now. Please try again.';
+            statusEl.textContent = (err && err.message && !err.message.startsWith('HTTP '))
+              ? err.message
+              : 'Unable to submit enquiry right now. Please try again.';
           }
           isSubmitting = false;
-          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = origBtnText;
+          }
           return;
         }
       }
 
       isSubmitting = false;
-      if (submitBtn) submitBtn.disabled = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origBtnText;
+      }
 
       const waText = encodeURIComponent(
         `Hello, my name is ${name} (${phone}). I would like to enquire about ${config} at Pristine Towers, Global City, Virar West.`

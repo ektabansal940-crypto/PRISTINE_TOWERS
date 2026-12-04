@@ -86,7 +86,6 @@
     <section class="hero" id="hero" aria-label="Pristine Towers Grand Reveal Hero">
       <div class="hero-media">
         <picture>
-          <source media="(max-width: 767px)" srcset="assets/images/hero/hero-unveiling-mobile.webp" width="576" height="1024">
           <img
             src="assets/images/hero/hero-unveiling.webp"
             alt="Pristine Towers residence elevation in Virar West partially veiled in crimson silk against a deep sunset sky"
@@ -953,7 +952,7 @@
           <h3>Enquire Now</h3>
           <p class="form-intro">Validate your enquiry details below to prepare a request or send directly via WhatsApp.</p>
 
-          <form id="main-enquiry-form" class="enquiry-form" novalidate>
+          <form id="main-enquiry-form" class="enquiry-form" method="POST" action="send-enquiry.php" novalidate>
             <div class="form-group">
               <label for="main-name">Full Name <span class="req">*</span></label>
               <input type="text" id="main-name" name="name" placeholder="Enter your full name" autocomplete="name" required>
@@ -1087,7 +1086,7 @@
         <h3>Quick Enquiry</h3>
         <button type="button" class="drawer-close js-close-drawer" aria-label="Close enquiry drawer">&times;</button>
       </div>
-      <form id="drawer-enquiry-form" class="drawer-form" novalidate>
+      <form id="drawer-enquiry-form" class="drawer-form" method="POST" action="send-enquiry.php" novalidate>
         <div class="form-group">
           <input type="text" name="name" placeholder="Full Name *" aria-label="Full Name" required>
           <span class="field-error" aria-live="polite"></span>
@@ -1172,7 +1171,7 @@
       </div>
       <div class="auto-enquiry-body">
         <p class="auto-enquiry-subtitle">Share your details and our sales team will get in touch with you.</p>
-        <form id="auto-enquiry-form" class="enquiry-form" novalidate>
+        <form id="auto-enquiry-form" class="enquiry-form" method="POST" action="send-enquiry.php" novalidate>
           <div class="form-group">
             <label for="auto-name">Full Name <span class="req">*</span></label>
             <input type="text" id="auto-name" name="name" placeholder="Enter your full name" autocomplete="name" required>
@@ -1227,7 +1226,7 @@
       </div>
       <div class="fp-unlock-body">
         <p class="fp-unlock-subtitle">Share your contact details below to immediately reveal and zoom in on the selected Pristine Towers floor plan.</p>
-        <form id="floorplan-unlock-form" class="enquiry-form" novalidate>
+        <form id="floorplan-unlock-form" class="enquiry-form" method="POST" action="send-enquiry.php" novalidate>
           <div class="form-group">
             <label for="fp-unlock-name">Full Name <span class="req">*</span></label>
             <input type="text" id="fp-unlock-name" name="name" placeholder="Enter your full name" autocomplete="name" required>
