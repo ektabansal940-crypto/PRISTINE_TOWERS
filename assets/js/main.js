@@ -632,11 +632,28 @@ document.addEventListener('DOMContentLoaded', () => {
       let backendConfirmed = false;
       if (endpoint) {
         try {
-          const res = await fetch(endpoint, {
+          const payloadJson = JSON.stringify({ name, phone, email, config, visitDate, message, source });
+          const reqInit = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ name, phone, email, config, visitDate, message, source })
-          });
+            body: payloadJson
+          };
+          const loc = window.location || {};
+          const isLocalPreview = !loc.hostname || loc.hostname === '127.0.0.1' || loc.hostname === 'localhost' || loc.protocol === 'file:';
+          let res;
+          try {
+            res = await fetch(endpoint, reqInit);
+          } catch (primaryErr) {
+            if (isLocalPreview && endpoint === 'send-enquiry.php') {
+              res = await fetch('http://127.0.0.1:3001/send-enquiry.php', reqInit);
+            } else {
+              throw primaryErr;
+            }
+          }
+          if ((res.status === 404 || res.status === 405) && isLocalPreview && endpoint === 'send-enquiry.php') {
+            res = await fetch('http://127.0.0.1:3001/send-enquiry.php', reqInit);
+          }
+
           let data = {};
           if (typeof res.json === 'function') {
             try { data = await res.json(); } catch { data = {}; }
