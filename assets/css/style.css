@@ -408,8 +408,8 @@ h1, h2, h3, h4 {
   min-height: 100vh;
   display: flex;
   align-items: center;
-  padding-top: calc(var(--header-height) + 22px);
-  padding-bottom: 44px;
+  padding-top: calc(var(--header-height) + 4px);
+  padding-bottom: 76px;
   background: radial-gradient(circle at 75% 50%, #340407 0%, #210001 55%, #160102 100%);
   color: var(--color-white);
   overflow: hidden;
@@ -417,7 +417,7 @@ h1, h2, h3, h4 {
 
 .hero-media {
   position: absolute;
-  top: 0;
+  top: -5%;
   right: 0;
   bottom: 0;
   left: 0;
@@ -434,7 +434,7 @@ h1, h2, h3, h4 {
 
 .hero-media img {
   object-fit: cover;
-  object-position: center center;
+  object-position: center bottom;
 }
 
 @keyframes heroDrift {
@@ -2457,8 +2457,8 @@ h1, h2, h3, h4 {
 @media (min-width: 1121px) and (max-width: 1380px) {
   .hero {
     min-height: 100vh;
-    padding-top: calc(var(--header-height) + 18px);
-    padding-bottom: 32px;
+    padding-top: calc(var(--header-height) + 2px);
+    padding-bottom: 58px;
   }
 
   .hero-media {
@@ -2545,7 +2545,7 @@ h1, h2, h3, h4 {
     justify-content: flex-start;
     background: #1B0103;
     padding-top: var(--header-height);
-    padding-bottom: 48px;
+    padding-bottom: 40px;
   }
 
   .hero-media {
@@ -2556,13 +2556,13 @@ h1, h2, h3, h4 {
     bottom: auto;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 8.15;
     max-height: none;
   }
 
   .hero-media img {
-    object-fit: contain;
-    object-position: center center;
+    object-fit: cover;
+    object-position: center bottom;
   }
 
   .hero-overlay {
@@ -2570,7 +2570,7 @@ h1, h2, h3, h4 {
   }
 
   .hero-content {
-    margin-top: 20px;
+    margin-top: 12px;
   }
 
   .hero-copy {
@@ -2663,16 +2663,16 @@ h1, h2, h3, h4 {
 
   .hero {
     padding-top: var(--header-height);
-    padding-bottom: 88px;
+    padding-bottom: 78px;
   }
 
   .hero-media {
-    aspect-ratio: 576 / 1024;
+    aspect-ratio: 576 / 885;
     max-height: none;
   }
 
   .hero-content {
-    margin-top: 20px;
+    margin-top: 10px;
   }
 
   .hero-copy {
@@ -2889,7 +2889,7 @@ h1, h2, h3, h4 {
   }
 
   .hero-content {
-    margin-top: 18px;
+    margin-top: 10px;
   }
 
   .offer-card {
