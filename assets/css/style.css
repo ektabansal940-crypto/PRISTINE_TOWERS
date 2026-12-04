@@ -403,7 +403,9 @@ h1, h2, h3, h4 {
    ========================================================================== */
 .hero {
   position: relative;
-  min-height: max(100vh, 820px);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   padding-top: calc(var(--header-height) + 22px);
@@ -431,24 +433,8 @@ h1, h2, h3, h4 {
 }
 
 .hero-media img {
-  object-fit: contain;
-  object-position: right center;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 8%, #000 100%),
-    linear-gradient(to bottom, transparent 0%, #000 1.5%, #000 97%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, #000 8%, #000 100%),
-    linear-gradient(to bottom, transparent 0%, #000 1.5%, #000 97%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.hero-media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 68% 42%, rgba(223, 190, 130, 0.14), transparent 56%);
-  pointer-events: none;
+  object-fit: cover;
+  object-position: center center;
 }
 
 @keyframes heroDrift {
@@ -470,9 +456,7 @@ h1, h2, h3, h4 {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, #1E0102 0%, rgba(30, 1, 2, 0.86) 20%, rgba(30, 1, 2, 0.28) 36%, rgba(30, 1, 2, 0) 48%),
-    linear-gradient(180deg, rgba(22, 1, 3, 0.45) 0%, transparent 10%, transparent 94%, rgba(16, 2, 2, 0.65) 100%);
+  background: linear-gradient(90deg, rgba(24, 2, 4, 0.72) 0%, rgba(24, 2, 4, 0.36) 28%, rgba(24, 2, 4, 0) 48%);
 }
 
 .hero-content {
@@ -2168,6 +2152,58 @@ h1, h2, h3, h4 {
   box-shadow: 0 12px 28px rgba(32, 45, 41, 0.14);
 }
 
+.floorplan-gated:not(.is-unlocked) img {
+  filter: blur(5.5px);
+  transform: scale(1.02);
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.floorplan-gated:not(.is-unlocked):hover img {
+  filter: blur(4.2px);
+  transform: scale(1.03);
+}
+
+.floorplan-gated.is-unlocked img {
+  filter: blur(0);
+  transition: filter 0.4s ease, transform 0.5s ease;
+}
+
+.fp-view-pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  background: linear-gradient(135deg, #9C7838 0%, #826128 100%);
+  color: #FFFDF8;
+  border: 1px solid rgba(255, 244, 214, 0.55);
+  border-radius: 6px;
+  padding: 10px 22px;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(24, 16, 6, 0.28);
+  pointer-events: none;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.floorplan-gated:not(.is-unlocked):hover .fp-view-pill {
+  transform: translate(-50%, -52%) scale(1.04);
+  background: linear-gradient(135deg, #B48B44 0%, #936F31 100%);
+  box-shadow: 0 12px 28px rgba(24, 16, 6, 0.36);
+}
+
+.floorplan-gated:not(.is-unlocked) .zoom-pill {
+  display: none;
+}
+
+.floorplan-gated.is-unlocked .fp-view-pill {
+  display: none;
+}
+
 .fp-unlock-modal {
   position: fixed;
   inset: 0;
@@ -2420,7 +2456,7 @@ h1, h2, h3, h4 {
 /* Laptop optimization (1121px - 1380px, e.g. 1366x768) */
 @media (min-width: 1121px) and (max-width: 1380px) {
   .hero {
-    min-height: max(100vh, 740px);
+    min-height: 100vh;
     padding-top: calc(var(--header-height) + 18px);
     padding-bottom: 32px;
   }
@@ -2502,6 +2538,7 @@ h1, h2, h3, h4 {
   }
 
   .hero {
+    aspect-ratio: auto;
     min-height: auto;
     flex-direction: column;
     align-items: stretch;
@@ -2519,26 +2556,21 @@ h1, h2, h3, h4 {
     bottom: auto;
     width: 100%;
     height: auto;
-    aspect-ratio: 1060 / 900;
-    max-height: 58vh;
+    aspect-ratio: 16 / 9;
+    max-height: none;
   }
 
   .hero-media img {
     object-fit: contain;
     object-position: center center;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
-    -webkit-mask-composite: source-over;
-    mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
-    mask-composite: add;
   }
 
   .hero-overlay {
-    background:
-      linear-gradient(180deg, rgba(22, 1, 3, 0.25) 0%, transparent 14%, transparent 80%, #1B0103 100%);
+    display: none;
   }
 
   .hero-content {
-    margin-top: -10px;
+    margin-top: 20px;
   }
 
   .hero-copy {
@@ -2635,11 +2667,12 @@ h1, h2, h3, h4 {
   }
 
   .hero-media {
-    max-height: 46vh;
+    aspect-ratio: 576 / 1024;
+    max-height: none;
   }
 
   .hero-content {
-    margin-top: 16px;
+    margin-top: 20px;
   }
 
   .hero-copy {
@@ -2855,12 +2888,8 @@ h1, h2, h3, h4 {
     padding-bottom: 84px;
   }
 
-  .hero-media {
-    max-height: 40vh;
-  }
-
   .hero-content {
-    margin-top: 22px;
+    margin-top: 18px;
   }
 
   .offer-card {
